@@ -23,6 +23,7 @@ id_ed25519
 /.codex/
 /.agents/
 /.aws/
+/configs/index-directories.txt
 
 # Runtime databases, source documents, logs, and backups
 *.db

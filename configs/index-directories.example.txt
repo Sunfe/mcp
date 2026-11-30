@@ -1,0 +1,6 @@
+# One directory per line. Relative paths are based on RAW_DIR.
+# Blank lines and lines starting with # are ignored. Do not quote paths.
+a
+b
+# Absolute paths outside RAW_DIR are also supported:
+# /home/hub_docs/other_docs/manuals

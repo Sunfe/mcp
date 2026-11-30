@@ -6,6 +6,7 @@ import sys
 from app.config import settings
 from app.db import get_conn, init_db
 from app.parsers import extract_text
+from app.sources import EmptySourceListError, scan_sources
 
 
 def chunk_text(text: str, chunk_size: int, overlap: int):
@@ -119,25 +120,17 @@ def remove_deleted_files(conn, existing_paths: set):
 def run_ingest(full: bool = False):
     raw_dir = Path(settings.raw_dir)
     print(f"[START] RAW_DIR={raw_dir}", flush=True)
+    if settings.raw_dirs_file:
+        print(f"[START] RAW_DIRS_FILE={settings.raw_dirs_file}", flush=True)
     print(f"[START] DB_PATH={settings.db_path}", flush=True)
 
-    if not raw_dir.exists():
-        raise FileNotFoundError(f"RAW_DIR does not exist: {raw_dir}. Check RAW_DIR in .env.")
-    if not raw_dir.is_dir():
-        raise NotADirectoryError(f"RAW_DIR is not a directory: {raw_dir}. Check RAW_DIR in .env.")
-
     print("[SCAN] Looking for .txt, .pdf, .docx, .doc files...", flush=True)
-    files = []
-    for path in raw_dir.rglob("*"):
-        if path.is_file() and path.suffix.lower() in [".txt", ".pdf", ".docx", ".doc"]:
-            files.append(path)
-
-    files.sort()
+    files = scan_sources(raw_dir, settings.raw_dirs_file)
     print(f"[SCAN] Found {len(files)} supported file(s)", flush=True)
     if not files:
-        print("[WARNING] No supported files found. Check RAW_DIR and document extensions.", flush=True)
+        print("[WARNING] No supported files found. Check source directories and document extensions.", flush=True)
 
-    existing_paths = {str(p) for p in files}
+    existing_paths = {str(path) for path, _ in files}
     counts = {"ingested": 0, "unchanged": 0, "skipped": 0}
 
     init_db()
@@ -151,8 +144,8 @@ def run_ingest(full: bool = False):
             conn.commit()
             print("[FULL REINDEX] cleared database", flush=True)
 
-        for path in files:
-            counts[ingest_one(conn, path, raw_dir)] += 1
+        for path, category_root in files:
+            counts[ingest_one(conn, path, category_root)] += 1
 
         counts["removed"] = remove_deleted_files(conn, existing_paths)
     finally:
@@ -166,6 +159,6 @@ def run_ingest(full: bool = False):
 if __name__ == "__main__":
     try:
         run_ingest(full=False)
-    except (OSError, sqlite3.Error) as error:
+    except (OSError, sqlite3.Error, EmptySourceListError, UnicodeError) as error:
         print(f"[ERROR] {error}", file=sys.stderr, flush=True)
         sys.exit(1)

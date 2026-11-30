@@ -21,6 +21,7 @@ class Settings(BaseModel):
     app_port: int = int(os.getenv("APP_PORT", "8000"))
     api_token: str = os.getenv("API_TOKEN", "replace_me")
     raw_dir: str = resolve_project_path(os.getenv("RAW_DIR", "raw"))
+    raw_dirs_file: str = os.getenv("RAW_DIRS_FILE", "").strip()
     db_path: str = resolve_project_path(os.getenv("DB_PATH", "data/knowledge.db"))
     log_level: str = os.getenv("LOG_LEVEL", "info")
     default_search_limit: int = int(os.getenv("DEFAULT_SEARCH_LIMIT", "5"))

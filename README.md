@@ -31,6 +31,8 @@ bash scripts/reindex.sh
 bash scripts/start_api.sh
 ```
 
+文档也可以保留在外部目录，无需复制：将 `.env` 的 `RAW_DIR` 设为资料根目录。只索引部分文件夹时，再设置 `RAW_DIRS_FILE=configs/index-directories.txt`，在该文件中逐行填写需要索引的目录（相对 `RAW_DIR` 或绝对路径）。模板见 [index-directories.example.txt](configs/index-directories.example.txt)，具体规则见[部署手册第 2.3 节](docs/MCP部署与Codex接入手册.md#23-放入文档并建立索引)。每次修改清单后重新执行 `scripts/reindex.sh`。
+
 API 默认监听 `127.0.0.1:8016`。另开终端做 MCP 协议自检：
 
 ```bash
