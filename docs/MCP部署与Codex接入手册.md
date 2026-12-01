@@ -178,15 +178,14 @@ cd /home/liaozhic/data/mcp
 bash start.sh
 ```
 
-`start.sh` 会定位到项目根目录，检查 `.env` 和 Python 3.11+，首次创建 `.venv`，安装或检查 `requirements.txt` 中的依赖，创建数据库父目录，调用增量索引脚本，最后以前台方式启动 API。任一步失败都会停止并返回非零退出码，不会在索引失败后启动 API。系统需具备 `venv`、`pip`，首次安装依赖需能访问包源；旧版 `.doc` 解析还需要系统安装 `antiword`。若默认 `python3` 版本过低，可用 `PYTHON=python3.11 bash start.sh`。
+`start.sh` 会定位到项目根目录，检查 `.env` 和 Python 3.11+，首次创建 `.venv`，安装或检查基础依赖、更新关键词索引，最后以前台方式启动 API。无参或 `reindex` 为关键词模式，即使配置了模型也不加载。需要 RAG 时用 `bash start.sh rag`：检查 RAG 依赖、本地模型并自动迁移、补建和发布向量索引；模型准备见 [模型部署指南](rag-model-setup.md)。任一步失败都会停止并返回非零退出码。系统需具备 `venv` 和 `pip` 或 `ensurepip`，首次安装依赖需能访问包源；旧版 `.doc` 解析还需要系统安装 `antiword`。若默认 `python3` 版本过低，可用 `PYTHON=python3.11 bash start.sh`。
 
-保持终端运行，按 `Ctrl+C` 停止服务；以后修改 `.env`、清单或文档后，停止旧进程再执行 `bash start.sh`。Linux 下也可先执行一次 `chmod +x start.sh`，以后使用 `./start.sh`。若 API 已由 systemd 管理，请单独执行 `bash scripts/reindex.sh` 更新索引，并用 systemd 管理 API，避免重复占用端口。
+保持终端运行，按 `Ctrl+C` 停止服务；修改配置、资料或切换模式后，停止旧进程再执行 `bash start.sh`（关键词）或 `bash start.sh rag`（RAG）。Linux 也可 `chmod +x start.sh` 后使用 `./start.sh [reindex|rag]`。若 API 已由 systemd 管理，请单独执行 `bash scripts/reindex.sh`（关键词）或 `bash scripts/reindex.sh rag`（含向量），并在 API 服务环境显式设置 `RAG_ENABLED=0` 或 `1`，继续用 systemd 管理 API。
 
 环境准备完成后，只更新索引而不启动 API 的命令：
 
 ```bash
-source .venv/bin/activate
-python -m app.ingest
+bash scripts/reindex.sh
 ```
 
 首次执行会显示 `[PARSING]`、`[INGESTED]` 和 `[DONE]`。重复执行，未修改的文档显示 `[UNCHANGED]`。解析结果写入 SQLite，不会在 `raw/` 生成文本文件。

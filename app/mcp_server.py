@@ -47,6 +47,19 @@ def search_documents(query: str, limit: int = 5) -> dict:
 
 
 @mcp.tool()
+def search_knowledge(query: str, limit: int = 5, mode: str = "hybrid",
+                     category: str | None = None, document_id: int | None = None) -> dict:
+    """检索当前资料片段，mode 支持 lexical、vector、hybrid、rerank，默认 hybrid。
+    返回来源、正文版本及 metadata；请检查 effective_mode、reasons 和覆盖率，模型缺失会降级。
+    source_info 未知为 null，不代表已知页码；无命中或仅有相似片段时不要编造答案。
+    """
+    return request_api("POST", "/api/retrieve", timeout=150, json={
+        "query": query, "limit": limit, "mode": mode,
+        "category": category, "document_id": document_id,
+    })
+
+
+@mcp.tool()
 def get_document(document_id: int) -> dict:
     """按 list_documents 或 search_documents 返回的 document_id 获取全文和所有文本块。
     大文档响应可能很长，优先搜索具体关键词，仅在确实需要全文时调用。

@@ -4,8 +4,11 @@ from app.config import settings
 from app.auth import verify_token
 from app.schemas import SearchRequest, ReindexRequest
 from app.search import list_documents, get_document, search_documents
-from app.ingest import run_ingest
+from app.rag.bootstrap import prepare
 from app.db import init_db
+from pathlib import Path
+from app.rag.models import RetrieveRequest, Retrieval
+from app.rag.runtime import search as retrieve_knowledge
 
 app = FastAPI(title=settings.app_name)
 
@@ -43,8 +46,13 @@ def api_search(req: SearchRequest):
 
 @app.post("/api/reindex", dependencies=[Depends(verify_token)])
 def api_reindex(req: ReindexRequest):
-    run_ingest(full=req.full or False)
+    prepare(full=req.full or False)
     return JSONResponse({"status": "ok", "full": req.full or False})
+
+
+@app.post("/api/retrieve", dependencies=[Depends(verify_token)])
+def api_retrieve(req: RetrieveRequest) -> Retrieval:
+    return retrieve_knowledge(Path(settings.db_path), req)
 
 
 if __name__ == "__main__":

@@ -28,6 +28,7 @@ class Settings(BaseModel):
     max_search_limit: int = int(os.getenv("MAX_SEARCH_LIMIT", "20"))
     chunk_size: int = int(os.getenv("CHUNK_SIZE", "800"))
     chunk_overlap: int = int(os.getenv("CHUNK_OVERLAP", "100"))
+    rag_enabled: bool = os.getenv("RAG_ENABLED", "1").strip() == "1"
 
 
 settings = Settings()
