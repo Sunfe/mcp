@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import os
 import sqlite3
 import subprocess
@@ -84,14 +85,24 @@ class BootstrapTests(unittest.TestCase):
         self.assertIn("rag_embedding_manifest_missing", result.stderr)
         self.assertEqual(self.database.read_bytes(), before)
 
-    def test_explicit_rag_requires_embedding_before_indexing(self) -> None:
+    def test_blank_manifest_builds_and_searches_with_bundled_model(self) -> None:
         self.environment["RAG_ENABLED"] = "1"
 
         result = self.run_cli()
 
-        self.assertNotEqual(result.returncode, 0)
-        self.assertIn("rag_embedding_manifest_required", result.stderr)
-        self.assertFalse(self.database.exists())
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        search = subprocess.run(
+            [sys.executable, "-m", "app.rag", "search", "servo motion",
+             "--database", str(self.database), "--mode", "vector"],
+            cwd=Path(__file__).resolve().parents[1], env=self.environment,
+            capture_output=True, text=True, encoding="utf-8", timeout=30,
+        )
+        self.assertEqual(search.returncode, 0, search.stdout + search.stderr)
+        response = json.loads(search.stdout)
+        self.assertEqual(response["metadata"]["effective_mode"], "vector")
+        self.assertEqual(response["metadata"]["reasons"], [])
+        self.assertEqual(response["metadata"]["covered_chunks"], 2)
+        self.assertEqual(response["items"][0]["source_path"], str(self.primary))
 
     def test_refresh_publishes_new_vectors_and_reuses_unchanged_vectors(self) -> None:
         spec = ModelSpec(name="fixture", revision="fixture", library_version="fixture",

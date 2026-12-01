@@ -178,7 +178,7 @@ cd /home/liaozhic/data/mcp
 bash start.sh
 ```
 
-`start.sh` 会定位到项目根目录，检查 `.env` 和 Python 3.11+，首次创建 `.venv`，安装或检查基础依赖、更新关键词索引，最后以前台方式启动 API。无参或 `reindex` 为关键词模式，即使配置了模型也不加载。需要 RAG 时用 `bash start.sh rag`：检查 RAG 依赖、本地模型并自动迁移、补建和发布向量索引；模型准备见 [模型部署指南](rag-model-setup.md)。任一步失败都会停止并返回非零退出码。系统需具备 `venv` 和 `pip` 或 `ensurepip`，首次安装依赖需能访问包源；旧版 `.doc` 解析还需要系统安装 `antiword`。若默认 `python3` 版本过低，可用 `PYTHON=python3.11 bash start.sh`。
+`start.sh` 会定位到项目根目录，检查 Python 3.11+，首次创建 `.venv`；缺少 `.env` 时从示例创建配置并生成随机 `API_TOKEN`，已有配置原样保留。随后安装或检查基础依赖、更新关键词索引，最后以前台方式启动 API。无参或 `reindex` 为关键词模式，即使配置了模型也不加载。需要 RAG 时用 `bash start.sh rag`：默认使用随 Git 分发到 `data/models/bge-small-zh-v1.5/` 的模型，自动迁移、补建和发布向量索引，无需单独下载或执行 `relocate`。`RAG_EMBEDDING_MANIFEST` 为空或未设置即用默认值，非空自定义配置优先；详情见 [模型部署指南](rag-model-setup.md)。任一步失败都会停止并返回非零退出码。系统需具备 `venv` 和 `pip` 或 `ensurepip`，首次安装依赖需能访问包源；旧版 `.doc` 解析还需要系统安装 `antiword`。若默认 `python3` 版本过低，可用 `PYTHON=python3.11 bash start.sh`。
 
 保持终端运行，按 `Ctrl+C` 停止服务；修改配置、资料或切换模式后，停止旧进程再执行 `bash start.sh`（关键词）或 `bash start.sh rag`（RAG）。Linux 也可 `chmod +x start.sh` 后使用 `./start.sh [reindex|rag]`。若 API 已由 systemd 管理，请单独执行 `bash scripts/reindex.sh`（关键词）或 `bash scripts/reindex.sh rag`（含向量），并在 API 服务环境显式设置 `RAG_ENABLED=0` 或 `1`，继续用 systemd 管理 API。
 

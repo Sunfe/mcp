@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import os
 import sqlite3
 import sys
 from contextlib import closing
@@ -8,7 +7,7 @@ from pathlib import Path
 
 from pydantic import ValidationError
 
-from app.config import resolve_project_path, settings
+from app.config import model_manifest_path, settings
 from app.ingest import EmptySourceListError, run_ingest
 from app.rag.assets import verify_assets
 from app.rag.index import activate, build
@@ -18,10 +17,9 @@ from app.rag.schema import migrate
 
 
 def _manifest(variable: str) -> Path | None:
-    value = os.getenv(variable, "").strip()
-    if not value:
+    path = model_manifest_path(variable)
+    if path is None:
         return None
-    path = Path(resolve_project_path(value))
     if not path.is_file():
         raise RagError(f"{variable.lower()}_missing")
     return path.resolve()

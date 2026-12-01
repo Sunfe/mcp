@@ -4,16 +4,16 @@
 
 ## 一键启动
 
-2026-12-01 已将本地 RAG 接入 `start.sh`，使用显式模式参数。`bash start.sh` 或 `bash start.sh reindex` 默认启动原关键词检索；`bash start.sh rag` 才启用 RAG。完整模型下载、存放与迁移命令见 [本地模型部署指南](../../rag-model-setup.md)。本机已有清单可配置为：
+2026-12-01 已将本地 RAG 接入 `start.sh`，默认 BGE 模型随 Git 分发到 `data/models/bge-small-zh-v1.5/`。`bash start.sh` 或 `bash start.sh reindex` 默认启动原关键词检索；`bash start.sh rag` 才启用 RAG。拉取后无需单独下载模型或运行 `relocate`；缺少 `.env` 时自动创建本机配置和随机 Token，已有配置保留。完整说明见 [本地模型部署指南](../../rag-model-setup.md)。默认模型配置可留空：
 
 ```dotenv
-RAG_EMBEDDING_MANIFEST=data/f05-local/embedding-real-20261130.json
+RAG_EMBEDDING_MANIFEST=
 RAG_RERANKER_MANIFEST=
 ```
 
-这是当前 Windows 工作区已有的模型清单路径。配置可以一直保留，无参启动仍不加载模型。RAG 模式下 `search_knowledge` 默认使用 hybrid；重排可选，已知真实资料重排超时问题仍保留。其他机器需复制完整模型，使用 `python -m app.rag relocate` 校验并绑定本机绝对目录，再安装该平台依赖，不能直接沿用 Windows 模型路径或虚拟环境。manifest 配置路径支持绝对路径或相对项目根目录。
+embedding 配置为空或未设置时，自动使用 `configs/rag/bge-small-zh-v1.5.json`，其模型目录相对于项目根目录解析。非空配置优先，旧配置写了失效路径时清空该项即可。无参启动仍不加载模型。RAG 模式下 `search_knowledge` 默认使用 hybrid；重排可选且未打包，已知真实资料重排超时问题仍保留。新机器需安装对应平台的 Python 依赖，不能复制其他系统的虚拟环境。
 
-日常 RAG 启动和资料变更后的操作相同：停止旧前台服务，再运行 `bash start.sh rag`。启动会检查依赖，在导入前探测 embedding 模型，按现有 `RAW_DIR` / `RAW_DIRS_FILE` 导入，自动迁移 RAG 表、补建缺失或过时向量，覆盖完整后发布，再启动 API。首次建向量较慢；未变化的向量不会重新计算。安装依赖可能访问包源；本地推理不发送正文或自动下载模型。显式 RAG 缺少、错误的 manifest 或模型检查失败会停止；导入或向量构建失败也不会继续启动 API。
+日常 RAG 启动和资料变更后的操作相同：停止旧前台服务，再运行 `bash start.sh rag`。启动会检查依赖，在导入前探测 embedding 模型，按现有 `RAW_DIR` / `RAW_DIRS_FILE` 导入，自动迁移 RAG 表、补建缺失或过时向量，覆盖完整后发布，再启动 API。首次建向量较慢；未变化的向量不会重新计算。安装依赖可能访问包源；本地推理不发送正文或自动下载模型。自定义 manifest 错误或模型检查失败会停止；导入或向量构建失败也不会继续启动 API。
 
 默认关键词模式不安装 RAG 推理依赖、不加载 manifest，也不补建向量。需要独立更新关键词索引时执行 `bash scripts/reindex.sh`，向量同步用 `bash scripts/reindex.sh rag`；Windows PowerShell 对应 `scripts/reindex.ps1` 和 `scripts/reindex.ps1 -Mode rag`。HTTP/MCP 重新索引遵循 API 启动时所选模式。仅配置 reranker 不足以启用语义检索。直接运行 `python -m app.ingest` 仍只更新文档。
 

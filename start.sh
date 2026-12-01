@@ -3,11 +3,6 @@ set -euo pipefail
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")"
 source scripts/search_mode.sh "$@"
 
-if [[ ! -f .env ]]; then
-    printf '%s\n' '[ERROR] Create .env from .env.example and configure document directories first.' >&2
-    exit 1
-fi
-
 if [[ ! -x .venv/bin/python && ! -x .venv/Scripts/python.exe ]]; then
     python_command="${PYTHON:-python3}"
     if ! "$python_command" -c 'import sys; sys.exit(sys.version_info < (3, 11))'; then
@@ -24,6 +19,8 @@ if ! "$python_bin" -c 'import sys; sys.exit(sys.version_info < (3, 11))'; then
     printf '%s\n' '[ERROR] The existing .venv requires Python 3.11+; recreate it with a supported Python.' >&2
     exit 1
 fi
+
+"$python_bin" scripts/init_env.py
 
 printf '%s\n' '[SETUP] Installing/checking dependencies'
 if ! "$python_bin" -m pip --version >/dev/null 2>&1; then

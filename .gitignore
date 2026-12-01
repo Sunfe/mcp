@@ -38,6 +38,16 @@ id_ed25519
 /data/**
 !/data/**/
 !/data/**/.gitkeep
+!/data/models/README.md
+!/data/models/FlagEmbedding-MIT-LICENSE
+!/data/models/bge-small-zh-v1.5/README.md
+!/data/models/bge-small-zh-v1.5/config.json
+!/data/models/bge-small-zh-v1.5/model_optimized.onnx
+!/data/models/bge-small-zh-v1.5/ort_config.json
+!/data/models/bge-small-zh-v1.5/special_tokens_map.json
+!/data/models/bge-small-zh-v1.5/tokenizer.json
+!/data/models/bge-small-zh-v1.5/tokenizer_config.json
+!/data/models/bge-small-zh-v1.5/vocab.txt
 /logs/**
 !/logs/**/
 !/logs/**/.gitkeep

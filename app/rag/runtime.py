@@ -1,12 +1,11 @@
 from __future__ import annotations
 
-import os
 from functools import lru_cache
 from pathlib import Path
 
 from pydantic import ValidationError
 
-from app.config import resolve_project_path, settings
+from app.config import model_manifest_path, settings
 from app.rag.inference import LocalModel
 from app.rag.models import RagError, Retrieval, RetrieveRequest, load_spec
 from app.rag.retrieve import retrieve
@@ -14,11 +13,11 @@ from app.rag.retrieve import retrieve
 
 @lru_cache(maxsize=2)
 def configured_model(variable: str) -> LocalModel | None:
-    location = os.getenv(variable, "").strip()
-    if not location:
+    location = model_manifest_path(variable)
+    if location is None:
         return None
     try:
-        spec = load_spec(Path(resolve_project_path(location)))
+        spec = load_spec(location)
         return LocalModel(spec, request_seconds=5 if spec.kind == "reranker" else 10)
     except (OSError, ValidationError, RagError):
         return None

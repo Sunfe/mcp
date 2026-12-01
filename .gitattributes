@@ -1,0 +1,2 @@
+data/models/bge-small-zh-v1.5/* -text -filter -diff -merge
+data/models/FlagEmbedding-MIT-LICENSE -text

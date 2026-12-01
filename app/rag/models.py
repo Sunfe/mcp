@@ -9,6 +9,8 @@ from typing import Annotated, Final, Literal, Protocol
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from app.config import resolve_project_path
+
 SCAN_LIMIT: Final = 50_000
 PAGE_SIZE: Final = 512
 BATCH_SIZE: Final = 16
@@ -136,4 +138,7 @@ def digest(text: str) -> str:
 
 
 def load_spec(path: Path) -> ModelSpec:
-    return ModelSpec.model_validate_json(path.read_bytes())
+    spec = ModelSpec.model_validate_json(path.read_bytes())
+    if spec.directory:
+        return spec.model_copy(update={"directory": resolve_project_path(spec.directory)})
+    return spec

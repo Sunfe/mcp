@@ -20,11 +20,11 @@ from app.rag.models import Retrieval
 
 class StartupSurfaceTests(unittest.TestCase):
     def test_start_restart_and_refresh_use_real_vectors_from_external_directories(self) -> None:
-        project = Path(__file__).resolve().parents[1]
+        project = Path(os.environ.get("STARTUP_PROJECT", Path(__file__).resolve().parents[1])).resolve()
         evidence = Path(tempfile.mkdtemp(prefix="startup-surface-", dir=project / "data"))
         print(f"Evidence: {evidence}", flush=True)
         protected = {path: hashlib.sha256(path.read_bytes()).hexdigest()
-                     for path in (project / ".env", project / "knowledge.db")}
+                     for path in (project / ".env", project / "knowledge.db") if path.is_file()}
         sources = (evidence / "资料 A", evidence / "external docs")
         for source in sources:
             source.mkdir()
@@ -42,14 +42,17 @@ class StartupSurfaceTests(unittest.TestCase):
             **os.environ, "DB_PATH": str(database), "RAW_DIR": str(sources[0]),
             "RAW_DIRS_FILE": str(selection), "APP_HOST": "127.0.0.1", "APP_PORT": str(port),
             "API_TOKEN": "startup-smoke-local-token", "PYTHONUTF8": "1", "PIP_NO_INDEX": "1",
-            "RAG_EMBEDDING_MANIFEST": "data/f05-local/embedding-real-20261130.json",
+            "RAG_EMBEDDING_MANIFEST": "",
             "RAG_RERANKER_MANIFEST": "",
+            "HF_HUB_OFFLINE": "1", "TRANSFORMERS_OFFLINE": "1",
         }
         bash = os.environ.get("OMO_CODEX_GIT_BASH_PATH", "C:/Program Files/Git/bin/bash.exe")
         for attempt, arguments in enumerate((("rag",), ("rag",), (), ("reindex",))):
             events: queue.Queue[str] = queue.Queue()
             log = evidence / f"start-{attempt}.log"
             launch_environment = {**environment, "RAG_ENABLED": "0"}
+            if attempt == 1 and os.environ.get("STARTUP_PROJECT"):
+                launch_environment.pop("RAG_EMBEDDING_MANIFEST")
             if attempt >= 2:
                 launch_environment.update(RAG_ENABLED="1", RAG_EMBEDDING_MANIFEST=str(evidence / "missing.json"))
             process = subprocess.Popen(
@@ -74,6 +77,9 @@ class StartupSurfaceTests(unittest.TestCase):
             reader.start()
             try:
                 self.assertEqual(events.get(timeout=180), "ready", log.read_text(encoding="utf-8"))
+                if attempt == 0:
+                    configuration = project / ".env"
+                    protected[configuration] = hashlib.sha256(configuration.read_bytes()).hexdigest()
                 with httpx.Client(base_url=f"http://127.0.0.1:{port}", timeout=90,
                                   headers={"Authorization": "Bearer startup-smoke-local-token"}) as client:
                     if attempt >= 2:
@@ -137,6 +143,8 @@ class StartupSurfaceTests(unittest.TestCase):
         self.assertEqual({path: hashlib.sha256(path.read_bytes()).hexdigest() for path in protected}, protected)
         (evidence / "summary.json").write_text(json.dumps({
             "passed": True, "real_model": True, "starts": 4,
+            "bundled_model": True,
+            "manifest_configuration": ["blank", "unset" if os.environ.get("STARTUP_PROJECT") else "blank"],
             "keyword_modes": ["default", "reindex"], "keyword_refresh_builds_vectors": False,
             "initial_vectors": 2, "restart_vectors_written": 0,
             "updated_coverage": [1, 1], "invalid_config_exit": failed.returncode,

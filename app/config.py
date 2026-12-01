@@ -15,6 +15,13 @@ def resolve_project_path(value: str) -> str:
     return str(path.resolve())
 
 
+def model_manifest_path(variable: str) -> Path | None:
+    value = os.getenv(variable, "").strip()
+    if not value and variable == "RAG_EMBEDDING_MANIFEST":
+        value = "configs/rag/bge-small-zh-v1.5.json"
+    return Path(resolve_project_path(value)) if value else None
+
+
 class Settings(BaseModel):
     app_name: str = os.getenv("APP_NAME", "MCP Knowledge Server")
     app_host: str = os.getenv("APP_HOST", "127.0.0.1")
