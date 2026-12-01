@@ -90,7 +90,7 @@ sudo apt install -y python3 python3-venv python3-pip antiword openssh-server
 python3 --version
 ```
 
-项目要求 Python 3.10+，现有环境使用 Python 3.11。迁移时建议使用相同的 Python 大版本和仓库锁定的依赖；不要顺便升级 FastMCP。
+当前 API 要求 Python 3.11+，现有环境使用 Python 3.11。迁移时建议使用相同的 Python 大版本和仓库锁定的依赖；不要顺便升级 FastMCP。
 
 ```bash
 cd /home/liaozhic/data/mcp
@@ -171,14 +171,18 @@ b/manuals
 - 清单应包含所有希望保留索引的目录。移除一行后重新索引，该目录中不再被其他条目覆盖的文档会从数据库移除，原始文件不会被删除。文件更新或清单修改后都需重新运行索引；修改清单内容无需重启，修改 `.env` 后需重启 API 才能让 API 发起的索引使用新配置。
 - 原始文档不复制；数据库仍保存解析文本和检索索引。位于 `RAW_DIR` 内的文档继续以相对路径第一级目录作为分类；外部目录以其内部第一级目录作为分类，直接位于所选外部目录中的文件归为 `default`。
 
-配置完成后，在项目根目录执行：
+配置完成后，或以后每次修改目录清单、更新文档后，在项目根目录执行 `bash start.sh`：
 
 ```bash
 cd /home/liaozhic/data/mcp
-bash scripts/reindex.sh
+bash start.sh
 ```
 
-等价命令：
+`start.sh` 会定位到项目根目录，检查 `.env` 和 Python 3.11+，首次创建 `.venv`，安装或检查 `requirements.txt` 中的依赖，创建数据库父目录，调用增量索引脚本，最后以前台方式启动 API。任一步失败都会停止并返回非零退出码，不会在索引失败后启动 API。系统需具备 `venv`、`pip`，首次安装依赖需能访问包源；旧版 `.doc` 解析还需要系统安装 `antiword`。若默认 `python3` 版本过低，可用 `PYTHON=python3.11 bash start.sh`。
+
+保持终端运行，按 `Ctrl+C` 停止服务；以后修改 `.env`、清单或文档后，停止旧进程再执行 `bash start.sh`。Linux 下也可先执行一次 `chmod +x start.sh`，以后使用 `./start.sh`。若 API 已由 systemd 管理，请单独执行 `bash scripts/reindex.sh` 更新索引，并用 systemd 管理 API，避免重复占用端口。
+
+环境准备完成后，只更新索引而不启动 API 的命令：
 
 ```bash
 source .venv/bin/activate
@@ -191,7 +195,7 @@ python -m app.ingest
 
 ### 2.4 启动 API 并验证 MCP
 
-先在一个 Linux 终端中运行：
+如果已通过 `start.sh` 启动 API，直接在另一个终端验证即可。若前面只单独执行了索引，则在一个 Linux 终端中运行：
 
 ```bash
 cd /home/liaozhic/data/mcp

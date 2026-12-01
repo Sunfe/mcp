@@ -10,26 +10,22 @@ Linux 部署、SSH 密钥配置、Codex 接入、备份迁移与故障排查见 
 
 ## 快速启动
 
-在 Linux 项目根目录执行，使用 Python 3.10+；读取旧版 `.doc` 还需要系统安装 `antiword`：
-
-```bash
-python3 -m venv .venv
-.venv/bin/python -m pip install -r requirements.txt
-```
+在 Linux 项目根目录执行，使用 Python 3.11+（需支持 `venv` 和 `pip`）；读取旧版 `.doc` 还需要系统安装 `antiword`。
 
 没有 `.env` 时，从示例创建配置：
 
 ```bash
 cp -n .env.example .env
-.venv/bin/python -c 'import secrets; print(secrets.token_urlsafe(32))'
+python3 -c 'import secrets; print(secrets.token_urlsafe(32))'
 ```
 
 将生成的随机值填入 `.env` 的 `API_TOKEN`。将文档放进 `raw/`，然后执行：
 
 ```bash
-bash scripts/reindex.sh
-bash scripts/start_api.sh
+bash start.sh
 ```
+
+`start.sh` 首次运行会创建 `.venv`，每次检查并安装 `requirements.txt` 中的依赖、创建数据库父目录、更新索引，然后以前台方式启动 API。任一步失败即停止。首次安装依赖需要访问包源；若默认 `python3` 版本过低，可使用 `PYTHON=python3.11 bash start.sh`。按 `Ctrl+C` 停止服务；修改 `.env` 或目录清单后，停止旧进程再运行同一命令。已有 systemd 管理的 API 应继续使用 systemd，单独执行 `bash scripts/reindex.sh` 更新索引。
 
 文档也可以保留在外部目录，无需复制：将 `.env` 的 `RAW_DIR` 设为资料根目录。只索引部分文件夹时，再设置 `RAW_DIRS_FILE=configs/index-directories.txt`，在该文件中逐行填写需要索引的目录（相对 `RAW_DIR` 或绝对路径）。模板见 [index-directories.example.txt](configs/index-directories.example.txt)，具体规则见[部署手册第 2.3 节](docs/MCP部署与Codex接入手册.md#23-放入文档并建立索引)。每次修改清单后重新执行 `scripts/reindex.sh`。
 
@@ -60,6 +56,6 @@ API 默认监听 `127.0.0.1:8016`。另开终端做 MCP 协议自检：
 
 仓库保留应用代码、测试、脚本、配置模板和使用文档。真实 `.env`、SSH 私钥、虚拟环境、SQLite 数据库、`raw/` 原始资料、日志和备份均作为本地数据排除；空目录通过 `.gitkeep` 保留。
 
-新机器克隆仓库后，需要自行创建 `.env`、恢复原始文档并建立索引。更新文档后执行 `scripts/reindex.sh`。
+新机器克隆仓库后，创建并编辑 `.env`，准备来源目录和目录清单，然后执行 `bash start.sh`，即可更新索引并启动 API。以后修改配置或文档后，停止旧进程，再运行同一命令。
 
 历史方案参考保留在 `setup.md` 和 `next.md`；日常部署以本手册和当前代码为准。
