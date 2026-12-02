@@ -2,7 +2,7 @@
 # requires-python = ">=3.11"
 # dependencies = ["pydantic==2.9.2", "typer==0.29.2"]
 # ///
-# How to run: .venv/Scripts/python.exe -m evaluation.prepare_demo --output-directory data/f00-demo
+# How to run: .venv/Scripts/python.exe -m evaluation.prepare_demo --output-directory data/evaluation-demo
 from __future__ import annotations
 
 import sqlite3

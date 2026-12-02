@@ -38,7 +38,7 @@ class Oracle:
 
 class RagTests(unittest.TestCase):
     def setUp(self) -> None:
-        temporary = tempfile.TemporaryDirectory(prefix="f05-development-")
+        temporary = tempfile.TemporaryDirectory(prefix="retrieval-test-")
         self.addCleanup(temporary.cleanup)
         self.database = Path(temporary.name) / "test.db"
         self.spec = ModelSpec(name="synthetic-oracle", revision="test-only", library_version="none",

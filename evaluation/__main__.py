@@ -19,7 +19,7 @@ from evaluation.metrics import Score, score
 from evaluation.models import EvaluationError, FrozenModel, Split, load_queries, load_rankings
 
 app = typer.Typer(no_args_is_help=True, pretty_exceptions_enable=False, add_completion=False,
-                  help="F00 local inventory, offline scoring and isolated function benchmarks.")
+                  help="Local inventory, offline scoring and isolated function benchmarks.")
 
 
 class ScoreArtifact(FrozenModel):

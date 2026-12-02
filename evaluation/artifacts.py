@@ -16,8 +16,8 @@ PROJECT: Final = Path(__file__).resolve().parent.parent
 
 
 class Provenance(FrozenModel):
-    schema_version: str = "f00-1"
-    tool_version: str = "f00-1-r1-r2"
+    schema_version: str = "evaluation-1"
+    tool_version: str = "evaluation-1"
     collected_at_utc: str
     python: str
     sqlite: str

@@ -42,7 +42,7 @@ def snapshot_database(source: Path) -> Iterator[Path]:
     """Backup reads WAL consistently; no schema or index is created on source."""
     if not source.is_file():
         raise EvaluationError("database_missing_or_not_file")
-    with TemporaryDirectory(prefix="f00-snapshot-") as temporary:
+    with TemporaryDirectory(prefix="knowledge-snapshot-") as temporary:
         target = Path(temporary) / "snapshot.db"
         with closing(readonly_connection(source)) as original, closing(sqlite3.connect(target)) as copied:
             original.backup(copied)

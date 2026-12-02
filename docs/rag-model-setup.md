@@ -74,4 +74,4 @@ source scripts/python_env.sh
 
 启动日志应出现 `[RAG] Embedding index ready` 和 API 就绪。使用实际资料相关问题调用 MCP `search_knowledge`（`mode=hybrid`），确认 `metadata.effective_mode=hybrid`、`reasons=[]`、`covered_chunks=total_chunks`。原 `search_documents` 始终提供关键词检索。仅 `/health` 正常无法证明语义检索就绪。
 
-关键词模式的语义请求返回 `effective_mode=lexical` 和 `rag_disabled`。模型目录或哈希错误时检查 Git 模型文件是否完整，并避免向内置模型目录放其他文件。`rag_embedding_manifest_missing` 表示非空自定义路径失效，清空配置可用默认值。检索无资料时检查 `raw/` 或外部目录配置，再运行 `bash start.sh rag`。完整验证见 [F05 使用说明](features/F05/usage.md)。
+关键词模式的语义请求返回 `effective_mode=lexical` 和 `rag_disabled`。模型目录或哈希错误时检查 Git 模型文件是否完整，并避免向内置模型目录放其他文件。`rag_embedding_manifest_missing` 表示非空自定义路径失效，清空配置可用默认值。检索无资料时检查 `raw/` 或外部目录配置，再运行 `bash start.sh rag`。完整验证见 [RAG 使用说明](rag-usage.md)与[测试指南](testing.md)。

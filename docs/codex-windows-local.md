@@ -141,22 +141,10 @@ codex.cmd exec --ephemeral --sandbox read-only 'Use only knowledge-base MCP: cal
 
 修改后在目标项目重新启动 Codex，用自然问题验证，例如“DS5L1 的 P5-35 参数有什么作用？”验收应看到 Codex 先实际调用 `knowledge-base.search_documents`，随后根据结果回答并引用片段编号。仅看到 `/mcp` 已连接不足以证明优先查询规则已生效。
 
-## 4. 本次部署记录
-
-2026-11-20，在 `D:\repo\mcp` 创建 Windows Python 3.11 虚拟环境，保留现有 `.env`，导入本机 DS5L1 手册共 324 个文本块。原数据库备份位于 `backups/knowledge-before-windows-20261120-095934.db`；Codex 配置备份位于 `C:\Users\liaozhic\.codex\config.toml.before-knowledge-base-local-20261120-095934`。
-
-Windows MCP 协议检查已通过，`P5-35` 查询返回 `document_id=2`，示例 `chunk_id=473` / `476`。再次导入后编号可能变化，以实际返回为准。
-
-本机 Codex CLI 0.167.0 已通过真实调用验收：`list_documents` 返回 1 份手册，`search_documents(query="P5-35", limit=2)` 返回上述两个片段，两个调用均成功，Codex 退出码为 0。回答保存于 `logs/codex-local-verification.txt`。现有 10 项单元测试全部通过。
-
-补充验收：从 `D:\\liaozhic\\wksp\\chair753host` 新开 Codex CLI 0.167.0，使用现有 MCP 配置且不覆盖 `required`，`/mcp` 显示 `knowledge-base: connected (3 tools)`；在同一交互会话实际调用文档列表和 `P5-35` 搜索，返回 `document_id=2`、`chunk_id=473/476`。
-
-已实际检查后台重复启动、停止进程树、通过登录自启快捷方式重新启动，并从项目外目录运行 Windows 协议自检。尚未注销或重启 Windows；已验证的是同一个自启快捷方式的实际执行。桌面 App 的已有聊天需重新加载配置后再使用。
-
-## 5. 排错
+## 4. 排错
 
 - 连接失败：先检查 `logs/api.stderr.log`，再运行健康检查和 `check_mcp.ps1`。
-- `/mcp` 显示 `cancelled`：先在当前会话再次执行 `/mcp`；若仍未连接，退出当前 Codex 后在同一目录重新启动，检查状态并实际调用查询工具。本次旧会话出现过 `cancelled (3 tools)`，新开的普通会话显示连接成功且查询成功；旧会话取消原因尚未确定，不能仅凭该状态认定 Python 服务故障。
+- `/mcp` 显示 `cancelled`：先在当前会话再次执行 `/mcp`；若仍未连接，退出当前 Codex 后在同一目录重新启动，检查状态并实际调用查询工具。仅凭取消状态不能认定 Python 服务故障，应检查新连接及实际查询。
 - 端口被占用：查询 `Get-NetTCPConnection -State Listen -LocalPort 8016` 的进程；若改端口，修改 `.env` 后重启 API 和 Codex MCP。
 - 权限错误：确认模板的三个 `approval_mode = "approve"` 子表已合并，再新开 Codex 会话。
 - 中文显示不正常：通过仓库 PowerShell 脚本启动，它们会为 Python 设置 UTF-8。

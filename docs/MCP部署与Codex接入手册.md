@@ -80,7 +80,7 @@ API 需要持续运行；MCP stdio 进程由每个 Codex 会话自动启动和�
 
 ### 2.1 放好项目并安装依赖
 
-将本项目当前已修复的代码、`scripts/`、`configs/` 和原始文档复制到新服务器。不要只依赖旧 `setup.md` / `next.md` 中的代码片段，它们保留了部分历史示例。
+将本项目代码、`scripts/`、`configs/`、内置模型及所需原始文档部署到新服务器。当前启动与配置入口见 [README](../README.md)和[模型部署指南](rag-model-setup.md)。
 
 Ubuntu / Debian 的基础依赖：
 
@@ -297,7 +297,7 @@ approval_mode = "approve"
 approval_mode = "approve"
 ```
 
-模板也位于 [configs/codex-mcp-local.toml](configs/codex-mcp-local.toml)。三个工具只查询文档；`reindex_documents` 不在日常查询允许列表中。
+模板也位于 [configs/codex-mcp-local.toml](../configs/codex-mcp-local.toml)。三个工具只查询文档；`reindex_documents` 不在日常查询允许列表中。
 
 ```bash
 codex mcp get knowledge-base
@@ -685,13 +685,13 @@ tar --exclude='./.venv' --exclude='./.git' --exclude='./.codex' --exclude='./.ag
 | 文件 | 用途 |
 |---|---|
 | [本手册](MCP部署与Codex接入手册.md) | 从零部署、迁移和两端接入的统一入口 |
-| [scripts/start_api.sh](scripts/start_api.sh) | 按 `.env` 启动 HTTP API |
-| [scripts/mcp_stdio.sh](scripts/mcp_stdio.sh) | 启动 MCP stdio，供 Codex 本机或 SSH 调用 |
-| [scripts/reindex.sh](scripts/reindex.sh) | 增量解析并更新索引 |
-| [scripts/check_mcp.py](scripts/check_mcp.py) | 实际 MCP 协议与查询自检 |
-| [configs/codex-mcp-local.toml](configs/codex-mcp-local.toml) | Linux 同机配置 |
-| [configs/codex-mcp.toml](configs/codex-mcp.toml) | 使用 SSH 别名的通用配置 |
-| [configs/codex-mcp-windows.toml](configs/codex-mcp-windows.toml) | 使用当前服务器 IP 的 Windows 示例 |
-| [scripts/setup_codex_windows.ps1](scripts/setup_codex_windows.ps1) | 可选 Windows 配置辅助脚本 |
+| [scripts/start_api.sh](../scripts/start_api.sh) | 按 `.env` 启动 HTTP API |
+| [scripts/mcp_stdio.sh](../scripts/mcp_stdio.sh) | 启动 MCP stdio，供 Codex 本机或 SSH 调用 |
+| [scripts/reindex.sh](../scripts/reindex.sh) | 增量解析并更新索引 |
+| [scripts/check_mcp.py](../scripts/check_mcp.py) | 实际 MCP 协议与查询自检 |
+| [configs/codex-mcp-local.toml](../configs/codex-mcp-local.toml) | Linux 同机配置 |
+| [configs/codex-mcp.toml](../configs/codex-mcp.toml) | 使用 SSH 别名的通用配置 |
+| [configs/codex-mcp-windows.toml](../configs/codex-mcp-windows.toml) | 使用当前服务器 IP 的 Windows 示例 |
+| [scripts/setup_codex_windows.ps1](../scripts/setup_codex_windows.ps1) | 可选 Windows 配置辅助脚本 |
 
 官方参考：[Codex MCP 配置](https://developers.openai.com/codex/mcp/)、[Codex CLI](https://developers.openai.com/codex/cli/)。
