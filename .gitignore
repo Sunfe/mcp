@@ -30,6 +30,7 @@ id_ed25519
 # Runtime databases, source documents, logs, and backups
 *.db
 *.db-*
+*.rag-lock
 *.sqlite
 *.sqlite-*
 *.sqlite3
@@ -50,6 +51,13 @@ id_ed25519
 !/data/models/bge-small-zh-v1.5/tokenizer.json
 !/data/models/bge-small-zh-v1.5/tokenizer_config.json
 !/data/models/bge-small-zh-v1.5/vocab.txt
+
+!/data/models/bge-base-zh-v1.5/onnx/model.onnx
+!/data/models/bge-base-zh-v1.5/config.json
+!/data/models/bge-base-zh-v1.5/tokenizer.json
+!/data/models/bge-base-zh-v1.5/tokenizer_config.json
+!/data/models/bge-base-zh-v1.5/special_tokens_map.json
+!/data/models/bge-base-zh-v1.5/vocab.txt
 /logs/**
 !/logs/**/
 !/logs/**/.gitkeep
