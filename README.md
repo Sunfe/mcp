@@ -12,7 +12,7 @@
 bash start.sh
 ```
 
-无参或 `bash start.sh reindex` 更新关键词索引并启动 API。启用本地 RAG：
+无参或 `bash start.sh reindex` 更新关键词索引并启动 API。仓库附带 small 模型，启用本地 RAG 运行：
 
 ```bash
 bash start.sh rag
@@ -20,7 +20,25 @@ bash start.sh rag
 
 首次启动创建虚拟环境；缺少 `.env` 时生成配置和随机 `API_TOKEN`，已有配置保留。首次安装 Python 依赖可能访问包源。默认 Python 过旧时使用 `PYTHON=python3.11 bash start.sh rag`。Linux 与 Windows Git Bash 分别使用 `.venv/bin/python` 和 `.venv/Scripts/python.exe`，不要跨系统复制虚拟环境。
 
-默认 BGE small zh 模型随 Git 分发，包含 8 个文件、95,332,230 bytes；无需额外下载模型、GPU、模型服务或模型 API Key。`RAG_EMBEDDING_MANIFEST` 留空使用内置清单；非空自定义配置优先，失效路径需修正或清空。重排模型未打包，默认 hybrid 无需它。详情见 [模型部署指南](docs/rag-model-setup.md)。
+默认模型为 **BAAI/bge-small-zh-v1.5**（512 维），随仓库保留，开箱即可用于 RAG。进阶选项 **BAAI/bge-base-zh-v1.5**（768 维）的权重已通过 Git LFS 保存，用户端拉取后生成本机清单；本机清单不提交 Git。两者均在本机 CPU 运行，无需 GPU、模型服务或模型 API Key。
+
+在项目根目录的 `.env` 中选择模型（以下两项只启用一项）：
+
+```dotenv
+# 默认 small；也可以留空
+RAG_EMBEDDING_MANIFEST=configs/rag/bge-small-zh-v1.5.json
+# 进阶 base：先完成下方下载及清单生成，再替换上一行
+# RAG_EMBEDDING_MANIFEST=data/models/bge-base-zh-v1.5.manifest.json
+```
+
+进阶 base 下载：
+
+- [模型下载：Xenova ONNX 转换版](https://huggingface.co/Xenova/bge-base-zh-v1.5/tree/71e50dc531959f9e04ebf190ea25b00261a0a186)；[原始模型说明](https://huggingface.co/BAAI/bge-base-zh-v1.5)。
+- 下载 `onnx/model.onnx`（约 407 MB）及 `config.json`、`tokenizer.json`、`tokenizer_config.json`、`special_tokens_map.json`、`vocab.txt`，保留目录结构，放入 `data/models/bge-base-zh-v1.5/`。
+- 本项目已使用 Git LFS 保存 base 模型。用户端先执行 `git lfs install` 和 `git lfs pull --include="data/models/bge-base-zh-v1.5/*"`，无需从 Hugging Face 重复下载。
+- 按[模型部署指南](docs/rag-model-setup.md)移走 `.cache`、运行 `python -m app.rag manifest`，生成本机清单 `data/models/bge-base-zh-v1.5.manifest.json`。
+
+`RAG_EMBEDDING_MANIFEST` 留空或未设置时使用随库 small 清单；非空自定义配置优先。选定的模型或清单缺失时 RAG 启动失败，关键词模式仍可使用。重排模型可选，hybrid 无需它。切换模型后停止旧 API，再运行 `bash start.sh rag`，自动构建并发布对应模型的向量索引。
 
 资料更新后停止旧 API，再运行所需启动命令。只更新索引用 `bash scripts/reindex.sh`（关键词）或 `bash scripts/reindex.sh rag`（文档与向量）。已有 systemd 部署继续由 systemd 管理，并明确设置服务的 `RAG_ENABLED`。
 
@@ -48,4 +66,4 @@ MCP 的 `search_knowledge` 默认使用 hybrid；`search_documents` 保持关键
 
 Codex 配置模板： [Linux 本机](configs/codex-mcp-local.toml)、[SSH 别名](configs/codex-mcp.toml)、[Windows SSH](configs/codex-mcp-windows.toml)、[Windows 本机](configs/codex-mcp-windows-local.toml)。调整实际目录、SSH 地址和密钥路径；API 持续运行，MCP stdio 由客户端启动。
 
-仓库保留代码、测试、脚本、模板、默认模型及许可。真实 `.env`、私钥、虚拟环境、数据库、原始资料、自定义模型、日志和评测输出保留在本地。
+仓库保留代码、测试、脚本、模板、small 模型及其清单、base 配套文件与许可，base 权重通过 Git LFS 保存。本机生成的模型清单、真实 `.env`、私钥、虚拟环境、数据库、原始资料、日志和评测输出保留在本地，不提交 Git。

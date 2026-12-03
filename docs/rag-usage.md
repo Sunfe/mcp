@@ -8,7 +8,7 @@
 bash start.sh rag
 ```
 
-脚本准备依赖、在导入前检查模型，更新文档、迁移派生表、补建过时或缺失向量，覆盖完整后发布并启动 API。任一步失败即停止。默认 BGE small zh 已随 Git 提供，首次 Python 依赖安装可能联网；模型配置、自定义路径及离线部署见 [模型指南](rag-model-setup.md)。
+脚本准备依赖、在导入前检查模型，更新文档、迁移派生表、补建过时或缺失向量，覆盖完整后发布并启动 API。任一步失败即停止。默认使用随库 BGE small zh；进阶 BGE base zh 通过 Git LFS 拉取并生成本地清单，通过 `.env` 的 `RAG_EMBEDDING_MANIFEST` 选择，base 权重由 Git LFS 保存，本机生成的清单不提交 Git。首次准备、模型配置、自定义路径及离线部署见 [模型指南](rag-model-setup.md)。
 
 `bash start.sh` / `bash start.sh reindex` 明确使用关键词模式；只更新索引用 `bash scripts/reindex.sh` 或 `bash scripts/reindex.sh rag`。Windows PowerShell 对应 `scripts/reindex.ps1` 和 `scripts/reindex.ps1 -Mode rag`。直接 `python -m app.ingest` 只更新文档，不补建向量。
 

@@ -19,7 +19,7 @@
 
 运行环境：Windows 10.0.26300、Python 3.11.9、SQLite 3.45.1，Intel i7-10510U、8 个逻辑处理器、物理内存 34,133,594,112 bytes；CPU 推理，FastEmbed 0.9.1、ONNX Runtime 1.32.0、NumPy 2.4.6。K=5、候选40、每模式预热1、重复2、并发1。24 次正式请求，另有4次预热。
 
-实际使用 BAAI/bge-small-zh-v1.5（512 维，Qdrant 修订 `46fbe35fd4374a00fee7de77dfddaeb6dd6a2c59`）与 BAAI/bge-reranker-base（修订 `2cfc18c9415c912f9d8155881c133215df768a70`）。当时 embedding 清单包含 9 文件、95,333,749 bytes，reranker 包含 7 文件、1,134,662,378 bytes。当前默认打包 embedding 为 8 文件、95,332,230 bytes，未附 reranker；不要将历史双模型运行视作默认安装配置。
+实际使用 BAAI/bge-small-zh-v1.5（512 维，Qdrant 修订 `46fbe35fd4374a00fee7de77dfddaeb6dd6a2c59`）与 BAAI/bge-reranker-base（修订 `2cfc18c9415c912f9d8155881c133215df768a70`）。当时 embedding 清单包含 9 文件、95,333,749 bytes，reranker 包含 7 文件、1,134,662,378 bytes。当前默认仍为随库 BGE small zh，另提供单独下载的 BGE base zh 进阶选项；以下历史评测不代表 base 模型的质量或性能。
 
 延迟包围实际 retrieve 函数及模型等待，不包含执行器排队；预热单列，成功 P95 使用 nearest-rank。质量使用每题最早正式提交，后续重复不覆盖首次失败。
 

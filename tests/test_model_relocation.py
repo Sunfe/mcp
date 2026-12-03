@@ -12,6 +12,37 @@ from app.rag.models import ModelSpec, load_spec
 
 
 class ModelRelocationTests(unittest.TestCase):
+    def test_manifest_records_prefixes_and_rejects_invalid_token_policy(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            model = root / "model"
+            model.mkdir()
+            (model / "tokenizer_config.json").write_text('{"model_max_length":512}', encoding="utf-8")
+            (model / "weights.onnx").write_bytes(b"fixture-weights")
+            output = root / "manifest.json"
+            command = [sys.executable, "-m", "app.rag", "manifest", "--directory", str(model),
+                       "--name", "fixture", "--revision", "test", "--library-version", "test",
+                       "--dimension", "768", "--chunk-signature", "test-chunks",
+                       "--query-prefix", "query: ", "--passage-prefix", "passage: ", "--output"]
+
+            result = subprocess.run([*command, str(output)], capture_output=True, text=True, timeout=30)
+
+            self.assertEqual(result.returncode, 0, result.stderr)
+            spec = load_spec(output)
+            self.assertEqual((spec.dimension, spec.query_prefix, spec.passage_prefix),
+                             (768, "query: ", "passage: "))
+            self.assertEqual(spec.files, inventory(model))
+            saved = output.read_bytes()
+            duplicate = subprocess.run([*command, str(output)], capture_output=True, text=True, timeout=30)
+            self.assertNotEqual(duplicate.returncode, 0)
+            self.assertEqual(output.read_bytes(), saved)
+            (model / "tokenizer_config.json").write_text('{"model_max_length":128}', encoding="utf-8")
+            invalid = root / "invalid.json"
+            rejected = subprocess.run([*command, str(invalid)], capture_output=True, text=True, timeout=30)
+            self.assertNotEqual(rejected.returncode, 0)
+            self.assertIn("model_token_policy_mismatch", rejected.stderr)
+            self.assertFalse(invalid.exists())
+
     def test_relocation_keeps_identity_checks_assets_and_protects_existing_output(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)

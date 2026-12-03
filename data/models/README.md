@@ -1,24 +1,22 @@
-# Bundled default embedding model
+# Local embedding models
 
-`bge-small-zh-v1.5/` contains the default CPU ONNX embedding model, stored
-directly in Git. No Git LFS client or separate model download is needed.
+The small model is bundled and tracked by Git for immediate use. Base model
+weights are stored with Git LFS; locally generated manifests are ignored by Git.
 
-- Model: BAAI/bge-small-zh-v1.5 (512 dimensions).
-- ONNX source: https://huggingface.co/Qdrant/bge-small-zh-v1.5
-- Pinned revision: `46fbe35fd4374a00fee7de77dfddaeb6dd6a2c59`.
-- Adapter: FastEmbed 0.9.1.
-- License: MIT; see `FlagEmbedding-MIT-LICENSE` (upstream FlagEmbedding).
-- Inventory and SHA256: `../../configs/rag/bge-small-zh-v1.5.json`.
+- Default model: BAAI/bge-small-zh-v1.5 (512 dimensions), bundled in `bge-small-zh-v1.5/`.
+- Default manifest: `configs/rag/bge-small-zh-v1.5.json` (relative to the project root).
+- Advanced model: BAAI/bge-base-zh-v1.5 (768 dimensions, CLS pooling, L2 normalization).
+- ONNX download: https://huggingface.co/Xenova/bge-base-zh-v1.5/tree/71e50dc531959f9e04ebf190ea25b00261a0a186
+- Original model: https://huggingface.co/BAAI/bge-base-zh-v1.5
+- Adapter: FastEmbed 0.9.1, CPU ONNX Runtime.
+- Original model license: MIT; see `FlagEmbedding-MIT-LICENSE`.
+- Local assets: `bge-base-zh-v1.5/`, including `onnx/model.onnx` and tokenizer/config files.
+- Local manifest: `bge-base-zh-v1.5.manifest.json`, generated after downloading.
 
-The eight runtime assets total 95,332,230 bytes. They retain their original
-bytes. The upstream repository's `.gitattributes` is excluded because its LFS
-filters are not runtime assets. The project attributes preserve the bundled
-bytes on checkout across operating systems. Excluding this metadata file
-changes the manifest key; an existing RAG index is rebuilt on the next RAG
-startup. Historical manifests and their original model directories stay valid.
-
-The manifest's relative `directory` is resolved from the project root, so the
-same checkout works at a different path without running `relocate`. An empty
-or unset `RAG_EMBEDDING_MANIFEST` selects this manifest. A nonempty value
-selects a custom manifest instead. Keep custom models and generated manifests
-outside this tracked model directory; they remain ignored by Git.
+See [setup instructions](../../docs/rag-model-setup.md) for download, cache
+relocation, manifest generation and index rebuilding. An empty or unset
+`RAG_EMBEDDING_MANIFEST` selects the bundled small manifest. To opt into base,
+set `RAG_EMBEDDING_MANIFEST=data/models/bge-base-zh-v1.5.manifest.json` in
+`.env` after downloading and generating its manifest. Downloads never happen
+during retrieval. Stop the old API and run `bash start.sh rag` after switching
+to build and publish the selected model's index.

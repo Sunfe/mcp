@@ -42,6 +42,14 @@ def worker(channel: Connection, spec_json: str) -> None:
 
         match spec.kind:
             case "embedding":
+                if spec.name == "BAAI/bge-base-zh-v1.5":
+                    from fastembed.common.model_description import ModelSource, PoolingType
+
+                    TextEmbedding.add_custom_model(
+                        model=spec.name, pooling=PoolingType.CLS, normalization=True,
+                        sources=ModelSource(hf="Xenova/bge-base-zh-v1.5"),
+                        dim=768, model_file="onnx/model.onnx",
+                    )
                 model = TextEmbedding(model_name=spec.name, specific_model_path=spec.directory,
                                       local_files_only=True, threads=2, providers=["CPUExecutionProvider"])
             case "reranker":

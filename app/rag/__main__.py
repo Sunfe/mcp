@@ -29,15 +29,18 @@ def manifest_command(directory: Path = typer.Option(..., exists=True, file_okay=
                      output: Path = typer.Option(...), name: str = typer.Option(...),
                      revision: str = typer.Option(...), library_version: str = typer.Option(...),
                      dimension: int = typer.Option(...), chunk_signature: str = typer.Option(...),
+                     query_prefix: str = "", passage_prefix: str = "",
                      reranker: bool = False) -> None:
     directory = directory.resolve()
     if output.resolve().is_relative_to(directory):
         raise RagError("manifest_must_be_outside_model_directory")
     spec = ModelSpec(name=name, revision=revision, library_version=library_version,
                      dimension=dimension, directory=str(directory), files=inventory(directory),
-                     chunk_signature=chunk_signature, kind="reranker" if reranker else "embedding")
+                     chunk_signature=chunk_signature, query_prefix=query_prefix,
+                     passage_prefix=passage_prefix, kind="reranker" if reranker else "embedding")
     if not spec.files:
         raise RagError("model_directory_empty")
+    verify_assets(spec)
     with output.open("x", encoding="utf-8") as stream:
         stream.write(spec.model_dump_json(indent=2) + "\n")
     typer.echo(spec.key)

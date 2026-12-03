@@ -15,7 +15,7 @@ from unittest.mock import patch
 
 from app.config import settings
 from app.rag.bootstrap import prepare
-from app.rag.models import ModelSpec, RetrieveRequest
+from app.rag.models import ModelSpec, RagError, RetrieveRequest
 from app.rag.retrieve import retrieve
 
 
@@ -85,7 +85,29 @@ class BootstrapTests(unittest.TestCase):
         self.assertIn("rag_embedding_manifest_missing", result.stderr)
         self.assertEqual(self.database.read_bytes(), before)
 
+    def test_missing_default_manifest_stops_before_document_update(self) -> None:
+        with patch.dict(os.environ, self.environment), \
+             patch("app.config.BASE_DIR", self.base), \
+             patch.object(settings, "db_path", str(self.database)), \
+             patch.object(settings, "raw_dir", str(self.root)), \
+             patch.object(settings, "raw_dirs_file", str(self.selection)), \
+             patch.object(settings, "rag_enabled", True):
+            with self.assertRaisesRegex(RagError, "rag_embedding_manifest_missing"):
+                prepare()
+        self.assertFalse(self.database.exists())
+
     def test_blank_manifest_builds_and_searches_with_bundled_model(self) -> None:
+        self.assert_model_builds_and_searches(512)
+
+    @unittest.skipUnless(
+        (Path(__file__).resolve().parents[1] / "data/models/bge-base-zh-v1.5.manifest.json").is_file(),
+        "Download the base model and generate its local manifest first",
+    )
+    def test_explicit_manifest_builds_and_searches_with_downloaded_base(self) -> None:
+        self.environment["RAG_EMBEDDING_MANIFEST"] = "data/models/bge-base-zh-v1.5.manifest.json"
+        self.assert_model_builds_and_searches(768)
+
+    def assert_model_builds_and_searches(self, dimension: int) -> None:
         self.environment["RAG_ENABLED"] = "1"
 
         result = self.run_cli()
@@ -103,6 +125,17 @@ class BootstrapTests(unittest.TestCase):
         self.assertEqual(response["metadata"]["reasons"], [])
         self.assertEqual(response["metadata"]["covered_chunks"], 2)
         self.assertEqual(response["items"][0]["source_path"], str(self.primary))
+        with closing(sqlite3.connect(self.database)) as connection:
+            active_key, spec_json = connection.execute(
+                "SELECT model_key, spec_json FROM rag_models "
+                "JOIN rag_state ON active_model_key = model_key"
+            ).fetchone()
+            self.assertEqual(json.loads(spec_json)["dimension"], dimension)
+            self.assertEqual(response["metadata"]["model_key"], active_key)
+            self.assertEqual(
+                connection.execute("SELECT DISTINCT length(vector) FROM rag_vectors").fetchall(),
+                [(dimension * 4,)],
+            )
 
     def test_refresh_publishes_new_vectors_and_reuses_unchanged_vectors(self) -> None:
         spec = ModelSpec(name="fixture", revision="fixture", library_version="fixture",
